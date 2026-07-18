@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmAssist Pro - Instant Farming</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; }
+        .header { background: #2e7d32; color: white; padding: 20px; text-align: center; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; background: white; border-radius: 8px; }
+        #chat-box { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+        #user-input { width: 80%; padding: 10px; }
+        #send-btn { padding: 10px 20px; background: #2e7d32; color: white; border: none; cursor: pointer; }
+        .buttons button { margin: 5px; padding: 10px; border: 1px solid #2e7d32; background: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌾 FarmAssist Pro</h1>
+        <p>Instant Farming Guidance for Poultry Farmers</p>
+        <div class="buttons">
+            <button>Vaccine Schedule</button>
+            <button>Feed Chart</button>
+            <button>Disease Help</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="chat-box"></div>
+        <input type="text" id="user-input" placeholder="Ask about vaccines, feed, disease...">
+        <button id="send-btn">Send</button>
+    </div>
+
+    <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    sendBtn.onclick = async () => {
+        const message = userInput.value;
+        if (!message) return;
+        
+        chatBox.innerHTML += `<p><b>You:</b> ${message}</p>`;
+        userInput.value = '';
+
+        try {
+            const res = await fetch('http://127.0.0.1:5000/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message: message})
+            });
+            const data = await res.json();
+            chatBox.innerHTML += `<p><b>AI:</b> ${data.reply}</p>`;
+        } catch (err) {
+            chatBox.innerHTML += `<p style="color:red;"><b>Error:</b> Is app.py running?</p>`;
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    </script>
+</body>
+</html>
